@@ -1,0 +1,13 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+
+# JetBrains Rider
+.idea/
+*.sln.DotSettings.user
+
+# .NET build outputs
+**/bin/
+**/obj/
