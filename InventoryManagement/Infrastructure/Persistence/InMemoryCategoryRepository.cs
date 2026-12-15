@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+﻿
 using InventoryManagement.Application.Interfaces;
 using InventoryManagement.Domain.Entities;
 
@@ -18,7 +18,7 @@ public class InMemoryCategoryRepository : ICategoryRepository
 
         if (_categories.ContainsKey(category.Id))
         {
-            throw new ArgumentException($"Category with id {category.Id} is already registered");
+            throw new ArgumentException($"Category with id {category.Id} is already registered" ,  nameof(category));
         }
         _categories.Add(category.Id, category);
     }
@@ -51,12 +51,17 @@ public class InMemoryCategoryRepository : ICategoryRepository
         }
         
         string normalizedName = name.Trim();
-        
-        return _categories.Values.Any(category => (!excludedCategoryId.HasValue ||
-                                                   category.Id != excludedCategoryId) &&
-                                                  string.Equals(category.Name, 
-                                                      normalizedName, 
-                                                      StringComparison.OrdinalIgnoreCase));
+
+        return _categories.Values.Any(category =>
+            (excludedCategoryId is null ||
+             category.Id != excludedCategoryId.Value)
+            &&
+            string.Equals(
+                category.Name,
+                normalizedName,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
     }
 
     public void Update(Category category)

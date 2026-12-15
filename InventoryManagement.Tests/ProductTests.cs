@@ -57,7 +57,7 @@ public class ProductTests
 
         Assert.Throws<ArgumentException>(() =>
             new Product("PUMP-001",
-                name,
+                name!,
                 categoryId,
                 BaseUnit.Piece)
         );
@@ -322,20 +322,22 @@ public class ProductTests
     [Fact]
     public void Equals_WithNull_ShouldReturnFalse()
     {
+        // Arrange
         Guid categoryId = Guid.NewGuid();
-        
+
         Product? product1 = null;
+
         Product product2 = new Product(
-            " PUMP-001 ",
-            " Industrial Pump",
+            "PUMP-001",
+            "Industrial Pump",
             categoryId,
             BaseUnit.Piece,
-            " Industrial water pump "
+            "Industrial water pump"
         );
-        
-        Assert.False(product2.Equals(null));
+
+        // Act & Assert
+        Assert.False(product2.Equals(product1));
     }
-    
     [Fact]
     public void Equals_WithDifferentProducts_ShouldReturnFalse()
     {
