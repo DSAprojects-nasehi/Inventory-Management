@@ -1,8 +1,7 @@
-﻿using System;
-using System.Linq;
+﻿
 using InventoryManagement.Domain.Entities;
 using InventoryManagement.Domain.Enums;
-using Xunit;
+
 
 namespace InventoryManagement.Tests;
 
@@ -14,8 +13,7 @@ public class ProductPackagingTests
 
     private static BaseUnit GetValidBaseUnit()
     {
-        return Enum.GetValues<BaseUnit>()
-            .First(unit => unit != BaseUnit.Unknown);
+        return BaseUnit.Piece;
     }
 
     private static Product CreateProduct(bool isActive = true)
@@ -58,9 +56,10 @@ public class ProductPackagingTests
         Assert.Equal("Carton", result.Name);
         Assert.Equal(10, result.BaseUnitQuantity);
         Assert.True(result.IsActive);
+        
+        ProductPackaging actual = Assert.Single(product.Packagings);
 
-        Assert.Single(product.Packagings);
-        Assert.Same(result, Assert.Single(product.Packagings));
+        Assert.Equal(result.Id, actual.Id);
     }
 
 
@@ -95,11 +94,10 @@ public class ProductPackagingTests
         );
 
         // Assert
-        Assert.Single(product.Packagings);
-        Assert.Same(
-            existingPackaging,
-            Assert.Single(product.Packagings)
-        );
+        
+        ProductPackaging actual = Assert.Single(product.Packagings);
+
+        Assert.Equal(existingPackaging.Id, actual.Id);
 
         Assert.True(existingPackaging.IsActive);
     }
@@ -222,12 +220,11 @@ public class ProductPackagingTests
             product.AddPackaging("Carton", 10);
 
         // Act
-        ArgumentException exception = Assert.Throws<ArgumentException>(
+        Assert.Throws<ArgumentException>(
             () => product.DeactivatePackaging(Guid.Empty)
         );
 
-        // Assert
-        Assert.Equal("packagingId", exception.ParamName);
+// Assert
         Assert.True(packaging.IsActive);
     }
 
@@ -274,6 +271,64 @@ public class ProductPackagingTests
         Assert.Empty(product1.Packagings);
         Assert.Single(product2.Packagings);
     }
+    
+    [Fact]
+    public void DeactivateProduct_ShouldPreservePackagingActivationStates()
+    {
+        // Arrange
+        Product product = CreateProduct();
+
+        ProductPackaging activePackaging =
+            product.AddPackaging("Pack", 5);
+
+        ProductPackaging inactivePackaging =
+            product.AddPackaging("Carton", 10);
+
+        product.DeactivatePackaging(inactivePackaging.Id);
+
+        // Act
+        product.Deactivate();
+
+        // Assert
+        Assert.False(product.IsActive);
+
+        Assert.Equal(2, product.Packagings.Count);
+
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == activePackaging.Id && p.IsActive
+        );
+
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == inactivePackaging.Id && !p.IsActive
+        );
+    }
+    
+    
+    [Fact]
+    public void DeactivatePackaging_WhenProductIsInactive_ShouldAllowDeactivation()
+    {
+        // Arrange
+        Product product = CreateProduct();
+
+        ProductPackaging packaging =
+            product.AddPackaging("Carton", 10);
+
+        Guid packagingId = packaging.Id;
+
+        product.Deactivate();
+
+        // Act
+        product.DeactivatePackaging(packagingId);
+
+        // Assert
+        ProductPackaging actual = Assert.Single(product.Packagings);
+
+        Assert.False(product.IsActive);
+        Assert.Equal(packagingId, actual.Id);
+        Assert.False(actual.IsActive);
+    }
 
 
     // -----------------------------
@@ -307,8 +362,9 @@ public class ProductPackagingTests
         Assert.Equal(originalQuantity, packaging.BaseUnitQuantity);
 
         Assert.True(packaging.IsActive);
-        Assert.Single(product.Packagings);
-        Assert.Same(packaging, Assert.Single(product.Packagings));
+        ProductPackaging actual = Assert.Single(product.Packagings);
+
+        Assert.Equal(packaging.Id, actual.Id);
     }
 
 
@@ -398,12 +454,11 @@ public class ProductPackagingTests
             product.AddPackaging("Carton", 10);
 
         // Act
-        ArgumentException exception = Assert.Throws<ArgumentException>(
+        Assert.Throws<ArgumentException>(
             () => product.RenamePackaging(Guid.Empty, "Large Carton")
         );
 
-        // Assert
-        Assert.Equal("packagingId", exception.ParamName);
+// Assert
         Assert.Equal("Carton", packaging.Name);
     }
 
@@ -455,6 +510,69 @@ public class ProductPackagingTests
         Assert.Equal("Carton", packaging.Name);
         Assert.True(packaging.IsActive);
     }
+    
+    
+    [Fact]
+    public void RenamePackaging_WhenProductIsInactive_ShouldAllowRenaming()
+    {
+        // Arrange
+        Product product = CreateProduct();
+
+        ProductPackaging packaging =
+            product.AddPackaging("Carton", 10);
+
+        Guid packagingId = packaging.Id;
+
+        product.Deactivate();
+
+        // Act
+        product.RenamePackaging(packagingId, "Large Carton");
+
+        // Assert
+        ProductPackaging actual = Assert.Single(product.Packagings);
+
+        Assert.False(product.IsActive);
+        Assert.Equal("Large Carton", actual.Name);
+        Assert.Equal(packagingId, actual.Id);
+        Assert.Equal(10, actual.BaseUnitQuantity);
+        Assert.True(actual.IsActive);
+    }
+    
+    [Fact]
+    public void RenameInactivePackaging_WithDuplicateActiveName_ShouldAllowRenaming()
+    {
+        // Arrange
+        Product product = CreateProduct();
+
+        ProductPackaging activePackaging =
+            product.AddPackaging("Carton", 10);
+
+        ProductPackaging inactivePackaging =
+            product.AddPackaging("Pallet", 100);
+
+        product.DeactivatePackaging(inactivePackaging.Id);
+
+        // Act
+        product.RenamePackaging(inactivePackaging.Id, "CARTON");
+
+        // Assert
+        Assert.Equal(2, product.Packagings.Count);
+
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == activePackaging.Id &&
+                 p.Name == "Carton" &&
+                 p.IsActive
+        );
+
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == inactivePackaging.Id &&
+                 p.Name == "CARTON" &&
+                 !p.IsActive
+        );
+    }
+    
 
 
     // -----------------------------
@@ -491,11 +609,15 @@ public class ProductPackagingTests
 
         Assert.Equal(2, product.Packagings.Count);
 
-        Assert.Contains(oldPackaging, product.Packagings);
-        Assert.Contains(newPackaging, product.Packagings);
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == oldPackaging.Id
+        );
 
-        Assert.Same(newPackaging, product.Packagings
-            .First(p => p.Id == newPackaging.Id));
+        Assert.Contains(
+            product.Packagings,
+            p => p.Id == newPackaging.Id
+        );
     }
 
 

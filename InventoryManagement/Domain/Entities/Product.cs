@@ -160,20 +160,23 @@ public class Product : IEquatable<Product>
 
         string normalizedName = newName.Trim();
 
-        bool alreadyExists = _packagings.Any(existing =>
-            existing.Id != packagingId &&
-            existing.IsActive &&
-            string.Equals(
-                existing.Name,
-                normalizedName,
-                StringComparison.OrdinalIgnoreCase
-            )
-        );
-
-        if (alreadyExists)
+        if (packaging.IsActive)
         {
-            throw new InvalidOperationException(
-                $"An active packaging with name '{normalizedName}' already exists.");
+            bool alreadyExists = _packagings.Any(existing =>
+                existing.Id != packagingId &&
+                existing.IsActive &&
+                string.Equals(
+                    existing.Name,
+                    normalizedName,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            if (alreadyExists)
+            {
+                throw new InvalidOperationException(
+                    $"An active packaging with name '{normalizedName}' already exists.");
+            }
         }
 
         packaging.Rename(normalizedName);
