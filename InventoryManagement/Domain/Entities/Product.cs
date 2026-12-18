@@ -133,7 +133,7 @@ public class Product : IEquatable<Product>
 
 
 
-    public void RenamePackaging(Guid packagingId, string newName)
+    public ProductPackaging RenamePackaging(Guid packagingId, string newName)
     {
         if (packagingId == Guid.Empty)
         {
@@ -180,6 +180,8 @@ public class Product : IEquatable<Product>
         }
 
         packaging.Rename(normalizedName);
+
+        return packaging;
     }
 
     public void DeactivatePackaging(Guid packagingId)
