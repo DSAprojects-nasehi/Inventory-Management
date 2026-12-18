@@ -40,6 +40,30 @@ public class ProductServiceTests
             description
         );
     }
+    [Fact]
+    public void Constructor_WithNullProductRepository_ShouldThrowArgumentNullException()
+    {
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => new ProductService(
+                null!,
+                new InMemoryCategoryRepository()
+            )
+        );
+
+        Assert.Equal("productRepository", exception.ParamName);
+    }
+    [Fact]
+    public void Constructor_WithNullCategoryRepository_ShouldThrowArgumentNullException()
+    {
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => new ProductService(
+                new InMemoryProductRepository(),
+                null!
+            )
+        );
+
+        Assert.Equal("categoryRepository", exception.ParamName);
+    }
 
     [Fact]
     public void CreateProduct_WithNullRequest_ShouldThrowArgumentNullException()
@@ -127,6 +151,9 @@ public class ProductServiceTests
         Assert.Equal(request.BaseUnit, savedProduct.BaseUnit);
         Assert.Equal(request.Description, savedProduct.Description);
         Assert.True(savedProduct.IsActive);
+        Assert.Equal(category.Id, result.CategoryId);
+        Assert.Equal(BaseUnit.Piece, result.BaseUnit);
+        Assert.Equal("Industrial water pump", result.Description);
     }
     
     

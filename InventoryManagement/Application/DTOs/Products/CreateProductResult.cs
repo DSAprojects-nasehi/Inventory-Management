@@ -1,3 +1,12 @@
-﻿namespace InventoryManagement.Application.DTOs.Products;
+﻿using InventoryManagement.Domain.Enums;
 
-public sealed record CreateProductResult(Guid ProductId, string Sku, string Name );
+namespace InventoryManagement.Application.DTOs.Products;
+
+public sealed record CreateProductResult(
+    Guid ProductId,
+    string Sku,
+    string Name,
+    Guid CategoryId,
+    BaseUnit BaseUnit,
+    string? Description
+);

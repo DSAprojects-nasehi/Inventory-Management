@@ -14,8 +14,10 @@ public class ProductService
         IProductRepository productRepository,
         ICategoryRepository categoryRepository)
     {
-        _productRepository = productRepository;
-        _categoryRepository = categoryRepository;
+        _productRepository = productRepository
+                             ?? throw new ArgumentNullException(nameof(productRepository));
+        _categoryRepository = categoryRepository
+                             ?? throw new ArgumentNullException(nameof(categoryRepository));
     }
 
 
@@ -64,7 +66,10 @@ public class ProductService
         return new CreateProductResult(
             product.Id,
             product.Sku,
-            product.Name
+            product.Name,
+            product.CategoryId,
+            product.BaseUnit,
+            product.Description
         );
     }
 
