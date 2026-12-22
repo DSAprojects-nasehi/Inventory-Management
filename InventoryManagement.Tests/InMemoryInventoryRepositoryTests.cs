@@ -122,5 +122,45 @@ public class InMemoryInventoryRepositoryTests
 
 
 
+    [Fact]
+    public void GetAll_WithMultipleInventories_ShouldReturnAllInventories()
+    {
+        // Arrange
+        InMemoryInventoryRepository repository =
+            new InMemoryInventoryRepository();
+
+        Inventory firstInventory = new Inventory(Guid.NewGuid());
+        Inventory secondInventory = new Inventory(Guid.NewGuid());
+        Inventory thirdInventory = new Inventory(Guid.NewGuid());
+
+        repository.Add(firstInventory);
+        repository.Add(secondInventory);
+        repository.Add(thirdInventory);
+
+        // Act
+        IReadOnlyList<Inventory> result = repository.GetAll();
+
+        // Assert
+        Assert.Equal(3, result.Count);
+
+        Assert.Contains(firstInventory, result);
+        Assert.Contains(secondInventory, result);
+        Assert.Contains(thirdInventory, result);
+    }
+
+    [Fact]
+    public void GetAll_WithEmptyRepository_ShouldReturnEmptyCollection()
+    {
+        // Arrange
+        InMemoryInventoryRepository repository =
+            new InMemoryInventoryRepository();
+
+        // Act
+        IReadOnlyList<Inventory> result = repository.GetAll();
+
+        // Assert
+        Assert.NotNull(result);
+        Assert.Empty(result);
+    }
 
 }

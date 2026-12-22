@@ -9,15 +9,21 @@ public class ProductService
 {
     private readonly IProductRepository _productRepository;
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IInventoryRepository _inventoryRepository;
 
     public ProductService(
         IProductRepository productRepository,
-        ICategoryRepository categoryRepository)
+        ICategoryRepository categoryRepository,
+        IInventoryRepository inventoryRepository)
     {
         _productRepository = productRepository
                              ?? throw new ArgumentNullException(nameof(productRepository));
+
         _categoryRepository = categoryRepository
-                             ?? throw new ArgumentNullException(nameof(categoryRepository));
+                              ?? throw new ArgumentNullException(nameof(categoryRepository));
+
+        _inventoryRepository = inventoryRepository
+                               ?? throw new ArgumentNullException(nameof(inventoryRepository));
     }
 
 
@@ -59,8 +65,14 @@ public class ProductService
             throw new DuplicateProductSkuException(product.Sku);
         }
 
-        // Save the new product.
+        // Create the initial inventory.
+        Inventory inventory = new Inventory(product.Id);
+
+        // Save the product.
         _productRepository.Add(product);
+
+        // Save the inventory.
+        _inventoryRepository.Add(inventory);
 
         // Return the creation result.
         return new CreateProductResult(
@@ -154,9 +166,8 @@ public class ProductService
         // Persist changes
         _productRepository.Update(product);
     }
-    
-    
-    
+
+
     public void UpdateProductDescription(
         Guid productId,
         string? description)

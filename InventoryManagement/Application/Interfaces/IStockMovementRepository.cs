@@ -9,4 +9,6 @@ public interface IStockMovementRepository
     StockMovement? GetById(Guid movementId);
 
     bool ExistsReversalFor(Guid originalMovementId);
+
+    IReadOnlyList<StockMovement> GetByProductId(Guid productId);
 }

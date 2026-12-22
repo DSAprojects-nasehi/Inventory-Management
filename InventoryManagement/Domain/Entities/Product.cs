@@ -11,13 +11,13 @@ public class Product : IEquatable<Product>
     public Guid CategoryId { get; }
     public BaseUnit BaseUnit { get; }
     public bool IsActive { get; private set; }
-    
+
     // related product packaging
-    
+
     private readonly List<ProductPackaging> _packagings = new();
 
     public IReadOnlyCollection<ProductPackaging> Packagings => _packagings.AsReadOnly();
-    
+
     //
 
     public Product(string sku, string name, Guid categoryId, BaseUnit baseUnit, string? description = null)
@@ -44,13 +44,13 @@ public class Product : IEquatable<Product>
         Id = Guid.NewGuid();
         Sku = sku.Trim();
         Name = name.Trim();
-        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(); 
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         CategoryId = categoryId;
         BaseUnit = baseUnit;
         IsActive = true;
     }
-    
-    
+
+
     public void Rename(string name)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -69,7 +69,7 @@ public class Product : IEquatable<Product>
     {
         IsActive = false;
     }
-    
+
     public void UpdateDescription(string? description)
     {
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
@@ -79,19 +79,19 @@ public class Product : IEquatable<Product>
     {
         return other is not null && Id == other.Id;
     }
-    
+
     public override bool Equals(object? obj)
     {
         return obj is Product other && Equals(other);
     }
-    
+
     public override int GetHashCode() { return Id.GetHashCode(); }
 
 
-    
-    
+
+
     // related Product Packaging
-    
+
     public ProductPackaging AddPackaging(
         string name,
         decimal baseUnitQuantity)
@@ -190,7 +190,7 @@ public class Product : IEquatable<Product>
         {
             throw new ArgumentException("Packaging ID cannot be empty", nameof(packagingId));
         }
-        
+
         ProductPackaging? packaging = _packagings
             .FirstOrDefault(p => p.Id == packagingId);
 
@@ -273,7 +273,4 @@ public class Product : IEquatable<Product>
 
         return newPackaging;
     }
-    
-    
-    
 }

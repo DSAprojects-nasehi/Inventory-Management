@@ -9,4 +9,6 @@ public interface IInventoryRepository
     void Add(Inventory inventory);
 
     void Update(Inventory inventory);
+
+    IReadOnlyList<Inventory> GetAll();
 }

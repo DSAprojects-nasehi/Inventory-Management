@@ -13,16 +13,19 @@ public class ProductServiceTests
     private readonly InMemoryProductRepository _productRepository;
     private readonly InMemoryCategoryRepository _categoryRepository;
     private readonly ProductService _productService;
+    private readonly InMemoryInventoryRepository _inventoryRepository;
 
     public ProductServiceTests()
     {
         _productRepository = new InMemoryProductRepository();
         _categoryRepository = new InMemoryCategoryRepository();
+        _inventoryRepository = new InMemoryInventoryRepository();
 
         _productService = new ProductService(
             _productRepository,
-            _categoryRepository
-        );
+            _categoryRepository,
+            _inventoryRepository
+            );
     }
 
     private static CreateProductRequest CreateRequest(
@@ -46,7 +49,8 @@ public class ProductServiceTests
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
             () => new ProductService(
                 null!,
-                new InMemoryCategoryRepository()
+                new InMemoryCategoryRepository(),
+                new InMemoryInventoryRepository()
             )
         );
 
@@ -58,11 +62,28 @@ public class ProductServiceTests
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
             () => new ProductService(
                 new InMemoryProductRepository(),
-                null!
+                null!,
+                new InMemoryInventoryRepository()
             )
         );
 
         Assert.Equal("categoryRepository", exception.ParamName);
+    }
+
+    [Fact]
+    public void Constructor_WithNullInventoryRepository_ShouldThrowArgumentNullException()
+    {
+        // Act
+        ArgumentNullException exception = Assert.Throws<ArgumentNullException>(
+            () => new ProductService(
+                new InMemoryProductRepository(),
+                new InMemoryCategoryRepository(),
+                null!
+            )
+        );
+
+        // Assert
+        Assert.Equal("inventoryRepository", exception.ParamName);
     }
 
     [Fact]
@@ -71,8 +92,8 @@ public class ProductServiceTests
         // Act
         ArgumentNullException e = Assert.Throws<ArgumentNullException>(
             () => _productService.CreateProduct(null!)
-        ); 
-        
+        );
+
         Assert.Equal("request", e.ParamName);
     }
 
@@ -93,6 +114,7 @@ public class ProductServiceTests
         // Assert
         Assert.Equal(categoryId, exception.CategoryId);
         Assert.Empty(_productRepository.GetAll());
+        Assert.Empty(_inventoryRepository.GetAll());
     }
 
     [Fact]
@@ -115,10 +137,11 @@ public class ProductServiceTests
         // Assert
         Assert.Empty(_productRepository.GetAll());
         Assert.Equal(category.Id, e.CategoryId);
+        Assert.Empty(_inventoryRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateProduct_WithValidData_ShouldPersistProductAndReturnResult()
     {
@@ -147,17 +170,29 @@ public class ProductServiceTests
         Assert.Equal(category.Id, savedProduct.CategoryId);
 
         Assert.Single(_productRepository.GetAll());
-        
+
         Assert.Equal(request.BaseUnit, savedProduct.BaseUnit);
         Assert.Equal(request.Description, savedProduct.Description);
         Assert.True(savedProduct.IsActive);
         Assert.Equal(category.Id, result.CategoryId);
         Assert.Equal(BaseUnit.Piece, result.BaseUnit);
         Assert.Equal("Industrial water pump", result.Description);
+        // Assert Initial Inventory
+        Inventory? savedInventory =
+            _inventoryRepository.GetByProductId(result.ProductId);
+
+        Assert.NotNull(savedInventory);
+
+        Assert.Equal(result.ProductId, savedInventory.ProductId);
+        Assert.Equal(0m, savedInventory.QuantityOnHand);
+        Assert.Equal(0m, savedInventory.MinimumStockLevel);
+        Assert.Equal(InventoryStatus.OutOfStock, savedInventory.Status);
+
+        Assert.Single(_inventoryRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateProduct_WithDuplicateSku_ShouldThrowDuplicateProductSkuException()
     {
@@ -196,12 +231,13 @@ public class ProductServiceTests
         Assert.NotNull(savedProduct);
         Assert.Equal("Existing Pump", savedProduct.Name);
         Assert.Equal("PUMP-001", savedProduct.Sku);
+        Assert.Empty(_inventoryRepository.GetAll());
     }
-    
-    
-    
+
+
+
     // Rename Product tests
-    
+
     [Fact]
     public void RenameProduct_WithExistingProductAndValidName_ShouldUpdateProductName()
     {
@@ -230,9 +266,9 @@ public class ProductServiceTests
         Assert.Equal(product.Id, updatedProduct.Id);
         Assert.Equal("PUMP-001", updatedProduct.Sku);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void RenameProduct_WithNonExistingProduct_ShouldThrowProductNotFoundException()
     {
@@ -252,9 +288,9 @@ public class ProductServiceTests
         Assert.Equal(productId, exception.ProductId);
         Assert.Empty(_productRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void RenameProduct_WithEmptyId_ShouldThrowArgumentException()
     {
@@ -271,9 +307,9 @@ public class ProductServiceTests
         Assert.Equal("productId", exception.ParamName);
         Assert.Empty(_productRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void RenameProduct_WithInvalidName_ShouldThrowArgumentException()
     {
@@ -304,12 +340,12 @@ public class ProductServiceTests
         Assert.NotNull(savedProduct);
         Assert.Equal("Industrial Pump", savedProduct.Name);
     }
-    
-    
-    
+
+
+
     // Deactivate Product tests
-    
-    
+
+
     [Fact]
     public void DeactivateProduct_WithActiveProduct_ShouldDeactivateProduct()
     {
@@ -335,10 +371,10 @@ public class ProductServiceTests
         Assert.Empty(_productRepository.GetActiveProducts());
         Assert.Single(_productRepository.GetAll());
     }
-    
-    
-    
-    
+
+
+
+
     [Fact]
     public void DeactivateProduct_WithNonExistingProduct_ShouldThrowProductNotFoundException()
     {
@@ -355,8 +391,8 @@ public class ProductServiceTests
         Assert.Equal(productId, exception.ProductId);
         Assert.Empty(_productRepository.GetAll());
     }
-    
-    
+
+
     [Fact]
     public void DeactivateProduct_WithEmptyId_ShouldThrowArgumentException()
     {
@@ -368,9 +404,9 @@ public class ProductServiceTests
         // Assert
         Assert.Equal("productId", exception.ParamName);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void DeactivateProduct_WithAlreadyInactiveProduct_ShouldRemainInactive()
     {
@@ -396,10 +432,10 @@ public class ProductServiceTests
         Assert.False(result.IsActive);
         Assert.Single(_productRepository.GetAll());
     }
-    
-    
+
+
     // Activate Product tests
-    
+
     [Fact]
     public void ActivateProduct_WithInactiveProduct_ShouldActivateProduct()
     {
@@ -426,8 +462,8 @@ public class ProductServiceTests
 
         Assert.Single(_productRepository.GetActiveProducts());
     }
-    
-    
+
+
     [Fact]
     public void ActivateProduct_WithNonExistingProduct_ShouldThrowProductNotFoundException()
     {
@@ -444,9 +480,9 @@ public class ProductServiceTests
         Assert.Equal(productId, exception.ProductId);
         Assert.Empty(_productRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void ActivateProduct_WithEmptyId_ShouldThrowArgumentException()
     {
@@ -458,9 +494,9 @@ public class ProductServiceTests
         // Assert
         Assert.Equal("productId", exception.ParamName);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void ActivateProduct_WithAlreadyActiveProduct_ShouldRemainActive()
     {
@@ -485,10 +521,10 @@ public class ProductServiceTests
         Assert.Single(_productRepository.GetActiveProducts());
         Assert.Single(_productRepository.GetAll());
     }
-    
-    
+
+
     // Update Description
-    
+
     [Fact]
     public void UpdateProductDescription_WithValidDescription_ShouldUpdateDescription()
     {
@@ -522,8 +558,8 @@ public class ProductServiceTests
         Assert.Equal(product.Id, updatedProduct.Id);
         Assert.Equal("PUMP-001", updatedProduct.Sku);
     }
-    
-    
+
+
     [Fact]
     public void UpdateProductDescription_WithNullDescription_ShouldClearDescription()
     {
@@ -551,9 +587,9 @@ public class ProductServiceTests
         Assert.NotNull(updatedProduct);
         Assert.Null(updatedProduct.Description);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void UpdateProductDescription_WithNonExistingProduct_ShouldThrowProductNotFoundException()
     {
@@ -573,9 +609,9 @@ public class ProductServiceTests
         Assert.Equal(productId, exception.ProductId);
         Assert.Empty(_productRepository.GetAll());
     }
-    
-    
-    
+
+
+
     [Fact]
     public void UpdateProductDescription_WithEmptyId_ShouldThrowArgumentException()
     {

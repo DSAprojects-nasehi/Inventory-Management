@@ -59,4 +59,9 @@ public class InMemoryInventoryRepository : IInventoryRepository
         // Replace Inventory
         _inventories[inventory.ProductId] = inventory;
     }
+
+    public IReadOnlyList<Inventory> GetAll()
+    {
+        return _inventories.Values.ToList();
+    }
 }

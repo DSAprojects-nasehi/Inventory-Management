@@ -30,8 +30,8 @@ public class StockMovementTests
         Assert.Equal(performedBy, movement.PerformedBy);
         Assert.Equal(TimeSpan.Zero, movement.RecordedAtUtc.Offset);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockIn_WithEmptyProductId_ShouldThrowArgumentException()
     {
@@ -50,8 +50,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("productId", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockIn_WithZeroQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -72,7 +72,7 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
+
     [Fact]
     public void CreateStockIn_WithNegativeQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -93,8 +93,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockIn_WithEmptyPerformedBy_ShouldThrowArgumentException()
     {
@@ -113,8 +113,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("performedBy", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockIn_WithReasonContainingWhitespace_ShouldTrimReason()
     {
@@ -133,9 +133,9 @@ public class StockMovementTests
         // Assert
         Assert.Equal("Initial stock receipt", movement.Reason);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateStockIn_WithWhitespaceReason_ShouldSetReasonToNull()
     {
@@ -154,7 +154,7 @@ public class StockMovementTests
         // Assert
         Assert.Null(movement.Reason);
     }
-    
+
     [Fact]
     public void CreateStockOut_WithValidData_ShouldCreateStockMovement()
     {
@@ -180,7 +180,7 @@ public class StockMovementTests
         Assert.Equal(performedBy, movement.PerformedBy);
         Assert.Equal(TimeSpan.Zero, movement.RecordedAtUtc.Offset);
     }
-    
+
     [Fact]
     public void CreateStockOut_WithEmptyProductId_ShouldThrowArgumentException()
     {
@@ -199,9 +199,9 @@ public class StockMovementTests
         // Assert
         Assert.Equal("productId", exception.ParamName);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateStockOut_WithZeroQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -222,8 +222,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockOut_WithNegativeQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -244,8 +244,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockOut_WithEmptyPerformedBy_ShouldThrowArgumentException()
     {
@@ -264,8 +264,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("performedBy", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateStockOut_WithReasonContainingWhitespace_ShouldTrimReason()
     {
@@ -284,7 +284,7 @@ public class StockMovementTests
         // Assert
         Assert.Equal("Customer order", movement.Reason);
     }
-    
+
     [Fact]
     public void CreateStockOut_WithWhitespaceReason_ShouldSetReasonToNull()
     {
@@ -303,7 +303,7 @@ public class StockMovementTests
         // Assert
         Assert.Null(movement.Reason);
     }
-    
+
     [Fact]
     public void CreateAdjustment_WithValidData_ShouldCreateStockMovement()
     {
@@ -334,7 +334,7 @@ public class StockMovementTests
         Assert.Equal(performedBy, movement.PerformedBy);
         Assert.Equal(TimeSpan.Zero, movement.RecordedAtUtc.Offset);
     }
-    
+
     [Fact]
     public void CreateAdjustment_WithEmptyProductId_ShouldThrowArgumentException()
     {
@@ -355,8 +355,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("productId", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateAdjustment_WithZeroQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -379,8 +379,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateAdjustment_WithNegativeQuantity_ShouldThrowArgumentOutOfRangeException()
     {
@@ -403,8 +403,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("quantity", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateAdjustment_WithInvalidDirection_ShouldThrowArgumentOutOfRangeException()
     {
@@ -430,8 +430,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("direction", exception.ParamName);
     }
-    
-    
+
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -457,8 +457,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("reason", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateAdjustment_WithEmptyPerformedBy_ShouldThrowArgumentException()
     {
@@ -479,8 +479,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("performedBy", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateAdjustment_WithReasonContainingWhitespace_ShouldTrimReason()
     {
@@ -500,8 +500,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("Physical inventory discrepancy", movement.Reason);
     }
-    
-    
+
+
     [Fact]
     public void CreateReversal_WithValidStockInMovement_ShouldCreateReversalMovement()
     {
@@ -565,8 +565,8 @@ public class StockMovementTests
             reversal.RecordedAtUtc >= originalMovement.RecordedAtUtc
         );
     }
-    
-    
+
+
     [Fact]
     public void CreateReversal_WithNullOriginalMovement_ShouldThrowArgumentNullException()
     {
@@ -586,8 +586,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("originalMovement", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateReversal_WithReversalMovement_ShouldThrowInvalidOperationException()
     {
@@ -613,8 +613,8 @@ public class StockMovementTests
             )
         );
     }
-    
-    
+
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -641,8 +641,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("reason", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateReversal_WithEmptyPerformedBy_ShouldThrowArgumentException()
     {
@@ -665,8 +665,8 @@ public class StockMovementTests
         // Assert
         Assert.Equal("performedBy", exception.ParamName);
     }
-    
-    
+
+
     [Fact]
     public void CreateReversal_WithReasonContainingWhitespace_ShouldTrimReason()
     {
@@ -690,7 +690,7 @@ public class StockMovementTests
             reversal.Reason
         );
     }
-    
+
     [Fact]
     public void CreateReversal_WithStockOutMovement_ShouldCreateReversalMovement()
     {
@@ -731,9 +731,9 @@ public class StockMovementTests
 
         Assert.Null(reversal.AdjustmentDirection);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateReversal_WithAdjustmentIncreaseMovement_ShouldCreateReversalMovement()
     {
@@ -772,9 +772,9 @@ public class StockMovementTests
 
         Assert.Null(reversal.AdjustmentDirection);
     }
-    
-    
-    
+
+
+
     [Fact]
     public void CreateReversal_WithAdjustmentDecreaseMovement_ShouldCreateReversalMovement()
     {
@@ -813,5 +813,5 @@ public class StockMovementTests
 
         Assert.Null(reversal.AdjustmentDirection);
     }
-    
+
 }
